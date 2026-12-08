@@ -214,6 +214,17 @@ describe("AgentIdRegistry", function () {
       expect(await registry.contentRedeemed(1, alice)).to.equal(true);
     });
 
+    it("rejects redemption of content that was never published", async function () {
+      const price = await registry.slotPrice();
+      await registry.connect(alice).purchaseSlot({ value: price });
+
+      await expect(registry.connect(alice).redeemGatedContent(99)).to.be.revertedWithCustomError(
+        registry,
+        "ContentNotPublished"
+      );
+      expect(await registry.contentRedeemed(99, alice)).to.equal(false);
+    });
+
     it("expires the slot after the duration", async function () {
       const price = await registry.slotPrice();
       await registry.connect(alice).purchaseSlot({ value: price });
