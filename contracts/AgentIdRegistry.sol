@@ -145,6 +145,7 @@ contract AgentIdRegistry {
     error CheckInTooSoon();
     error WrongPrice();
     error NotPremium();
+    error ContentNotPublished();
     error ZeroAddress();
     error NothingToWithdraw();
 
@@ -268,6 +269,7 @@ contract AgentIdRegistry {
     /// @notice Redeems a gated content item. Requires an active premium slot.
     function redeemGatedContent(uint256 contentId) external {
         if (!isPremium(msg.sender)) revert NotPremium();
+        if (gatedContent[contentId] == bytes32(0)) revert ContentNotPublished();
         if (contentRedeemed[contentId][msg.sender]) {
             emit ContentRedeemed(msg.sender, contentId, gatedContent[contentId]);
             return;
